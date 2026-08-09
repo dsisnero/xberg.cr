@@ -15,13 +15,19 @@ dependencies:
 
 ```sh
 shards install
-./scripts/download_ffi.sh   # fetches libxberg_ffi + bundled libonnxruntime
+lib/xberg/scripts/download_ffi.sh   # stages lib/xberg/.lib/ (+ bundled onnxruntime)
 ```
+
+> `shards install` clones the shard into `lib/xberg/`; `download_ffi.sh` lives there
+> and stages the native library into the shard's own `.lib/`.
 
 ## Usage
 
+Link against the staged native library (note the `lib/xberg/.lib` path — relative to
+your project root, not the shard):
+
 ```sh
-crystal build --link-flags="-L.lib -Wl,-rpath,$(pwd)/.lib" src/app.cr
+crystal build --link-flags="-L$PWD/lib/xberg/.lib -Wl,-rpath,$PWD/lib/xberg/.lib" src/app.cr
 ```
 
 ```crystal
@@ -32,6 +38,11 @@ formats = Xberg.list_supported_formats
 
 > The released FFI links ONNX Runtime (for embedding backends); `download_ffi.sh`
 > extracts it from the same release archive and `scripts/spec.sh` wires it up.
+
+
+## Shard-internal development
+
+When developing the shard itself (inside this repo), run `make spec`.
 
 ## Test
 
